@@ -1,0 +1,14 @@
+{{- if (eq .chezmoi.os "darwin") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# rerun when the plist changes
+# plist hash: {{ include "private_Library/private_LaunchAgents/local.capslock-to-control.plist" | sha256sum }}
+
+label=local.capslock-to-control
+domain="gui/$(id -u)"
+
+# unload any previous version, bootstrap fails if it's already loaded
+launchctl bootout "$domain/$label" 2>/dev/null || true
+launchctl bootstrap "$domain" "$HOME/Library/LaunchAgents/$label.plist"
+{{ end -}}
