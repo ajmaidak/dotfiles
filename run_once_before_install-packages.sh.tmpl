@@ -20,10 +20,22 @@ fi
 brew bundle --file=/dev/stdin <<EOF
 brew "bash"
 brew "git"
+brew "gnupg"
 brew "neovim"
 brew "tmux"
 brew "tig"
+cask "iterm2"
 EOF
+
+# allow homebrew's bash to be used as a login shell
+if ! grep -qxF /opt/homebrew/bin/bash /etc/shells; then
+  echo /opt/homebrew/bin/bash | sudo tee -a /etc/shells
+fi
+
+# make it the login shell (chsh prompts for a password)
+if [ "$(dscl . -read ~/ UserShell | awk '{print $2}')" != /opt/homebrew/bin/bash ]; then
+  chsh -s /opt/homebrew/bin/bash
+fi
 
 {{ end -}}
 
